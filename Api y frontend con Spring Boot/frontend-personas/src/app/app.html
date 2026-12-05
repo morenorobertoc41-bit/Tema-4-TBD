@@ -1,0 +1,444 @@
+
+<!-- BARRA SUPERIOR -->
+<header class="barra-superior">
+
+  <div class="menu-contenedor"
+       (mouseenter)="menuAbierto = true"
+       (mouseleave)="menuAbierto = false">
+
+    <button class="logo"
+            (click)="menuAbierto = !menuAbierto">
+      <span class="logo-icono">◆</span>
+      <span>SIG Personas</span>
+      <span class="flecha">⌄</span>
+    </button>
+
+    <nav class="menu-desplegable"
+         [class.visible]="menuAbierto">
+
+      <button (click)="cambiarSeccion('inicio')">
+        Panel principal
+      </button>
+
+      <button (click)="cambiarSeccion('consultar')">
+        Consultar personas
+      </button>
+
+      <button (click)="cambiarSeccion('buscar-id')">
+        Consultar por ID
+      </button>
+
+      <button (click)="cambiarSeccion('registrar')">
+        Registrar persona
+      </button>
+
+      <button (click)="cambiarSeccion('administrar')">
+        Administrar personas
+      </button>
+
+    </nav>
+  </div>
+
+  <div class="usuario">
+    <span>Administración</span>
+    <span class="avatar">A</span>
+  </div>
+
+</header>
+
+<main class="contenido">
+
+  <div class="encabezado">
+    <h1>Sistema de Gestión de Personas</h1>
+    <p>Administración mediante Angular, Spring Boot y PostgreSQL</p>
+  </div>
+
+  <!-- MENSAJES -->
+  <div *ngIf="mensaje"
+       class="mensaje"
+       [class.exito]="tipoMensaje === 'exito'"
+       [class.error]="tipoMensaje === 'error'">
+    {{ mensaje }}
+  </div>
+
+  <!-- INICIO -->
+  <section *ngIf="seccionActual === 'inicio'">
+
+    <div class="titulo-seccion">
+      <div>
+        <h2>Panel principal</h2>
+        <p>Resumen general del sistema.</p>
+      </div>
+
+      <button class="btn-principal"
+              (click)="cambiarSeccion('registrar')">
+        + Nueva persona
+      </button>
+    </div>
+
+    <div class="tarjetas">
+
+      <div class="tarjeta">
+        <div class="tarjeta-icono">♙</div>
+        <h3>{{ personas.length }}</h3>
+        <p>Personas registradas</p>
+      </div>
+
+      <div class="tarjeta">
+        <div class="tarjeta-icono">◆</div>
+        <h3>Spring Boot</h3>
+        <p>API REST</p>
+      </div>
+
+      <div class="tarjeta">
+        <div class="tarjeta-icono">✓</div>
+        <h3>PostgreSQL</h3>
+        <p>Base de datos</p>
+      </div>
+
+    </div>
+
+    <div class="panel">
+      <h2>Bienvenido a SIG Personas</h2>
+      <p>
+        Sistema desarrollado para administrar información
+        de personas mediante operaciones CRUD.
+      </p>
+
+      <button class="btn-principal"
+              (click)="cambiarSeccion('consultar')">
+        Ver registros
+      </button>
+    </div>
+
+  </section>
+
+  <!-- CONSULTAR TODOS -->
+  <section *ngIf="seccionActual === 'consultar'">
+
+    <div class="titulo-seccion">
+      <div>
+        <h2>Personas registradas</h2>
+        <p>Consulta y administra los registros existentes.</p>
+      </div>
+
+      <button class="btn-principal"
+              (click)="cambiarSeccion('registrar')">
+        + Nueva persona
+      </button>
+    </div>
+
+    <div class="panel">
+
+      <div class="tabla-herramientas">
+        <input type="text"
+               placeholder="Buscar persona..."
+               [(ngModel)]="busqueda">
+
+        <button class="btn-secundario"
+                (click)="consultarPersonas()">
+          Actualizar
+        </button>
+      </div>
+
+      <div class="tabla-contenedor">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Nombre</th>
+              <th>Apellidos</th>
+              <th>Dirección</th>
+              <th>Teléfono</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr *ngFor="let persona of personasFiltradas">
+              <td>{{ persona.id }}</td>
+              <td>{{ persona.nombre }}</td>
+              <td>{{ persona.apellidos }}</td>
+              <td>{{ persona.direccion }}</td>
+              <td>{{ persona.telefono }}</td>
+
+              <td>
+                <div class="acciones">
+
+                  <button class="btn-editar"
+                          (click)="seleccionarPersona(persona)">
+                    Editar
+                  </button>
+
+                  <button class="btn-eliminar"
+                          *ngIf="persona.id !== undefined"
+                          (click)="eliminarPersona(persona.id!)">
+                    Eliminar
+                  </button>
+
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p *ngIf="personasFiltradas.length === 0 && !cargando">
+        No hay registros para mostrar.
+      </p>
+
+    </div>
+  </section>
+
+  <!-- CONSULTAR POR ID -->
+  <section *ngIf="seccionActual === 'buscar-id'">
+
+    <div class="panel formulario-panel">
+
+      <div class="formulario-encabezado">
+        <div class="formulario-icono">⌕</div>
+
+        <div>
+          <h2>Consultar persona por ID</h2>
+          <p>Busca un registro mediante su identificador.</p>
+        </div>
+      </div>
+
+      <form #buscarForm="ngForm"
+            class="formulario"
+            (ngSubmit)="buscarPersonaPorId()">
+
+        <div class="campo">
+          <label for="idBuscar">ID de la persona</label>
+
+          <input
+            id="idBuscar"
+            type="number"
+            name="idBuscar"
+            placeholder="Ejemplo: 1"
+            [(ngModel)]="idBuscar"
+            min="1"
+            step="1"
+            required
+          >
+        </div>
+
+        <div class="formulario-acciones">
+          <button type="submit"
+                  class="btn-principal"
+                  [disabled]="buscarForm.invalid || buscandoPorId">
+            {{ buscandoPorId ? 'Buscando...' : 'Buscar por ID' }}
+          </button>
+        </div>
+
+      </form>
+
+      <div *ngIf="personaEncontrada" class="resultado-id">
+
+        <h3>Datos de la persona encontrada</h3>
+
+        <div class="datos-persona">
+          <p><strong>ID:</strong> {{ personaEncontrada.id }}</p>
+          <p><strong>Nombre:</strong> {{ personaEncontrada.nombre }}</p>
+          <p><strong>Apellidos:</strong> {{ personaEncontrada.apellidos }}</p>
+          <p><strong>Dirección:</strong> {{ personaEncontrada.direccion }}</p>
+          <p><strong>Teléfono:</strong> {{ personaEncontrada.telefono }}</p>
+        </div>
+
+        <button class="btn-principal"
+                (click)="seleccionarPersona(personaEncontrada)">
+          Editar esta persona
+        </button>
+
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- REGISTRAR -->
+  <section *ngIf="seccionActual === 'registrar'">
+
+    <div class="panel formulario-panel">
+
+      <div class="formulario-encabezado">
+        <div class="formulario-icono">+</div>
+
+        <div>
+          <h2>Registrar nueva persona</h2>
+          <p>Completa los datos del nuevo registro.</p>
+        </div>
+      </div>
+
+      <form #registroForm="ngForm"
+            class="formulario"
+            (ngSubmit)="registrarPersona()">
+
+        <div class="campo">
+          <label for="nombre">Nombre</label>
+          <input id="nombre"
+                 type="text"
+                 name="nombre"
+                 placeholder="Ingresa el nombre"
+                 [(ngModel)]="nuevaPersona.nombre"
+                 required>
+        </div>
+
+        <div class="campo">
+          <label for="apellidos">Apellidos</label>
+          <input id="apellidos"
+                 type="text"
+                 name="apellidos"
+                 placeholder="Ingresa los apellidos"
+                 [(ngModel)]="nuevaPersona.apellidos"
+                 required>
+        </div>
+
+        <div class="campo">
+          <label for="direccion">Dirección</label>
+          <input id="direccion"
+                 type="text"
+                 name="direccion"
+                 placeholder="Ingresa la dirección"
+                 [(ngModel)]="nuevaPersona.direccion"
+                 required>
+        </div>
+
+        <div class="campo">
+          <label for="telefono">Teléfono</label>
+          <input
+            id="telefono"
+            type="tel"
+            name="telefono"
+            placeholder="Ingresa 10 dígitos"
+            [(ngModel)]="nuevaPersona.telefono"
+            (input)="validarTelefono($event, 'registro')"
+            inputmode="numeric"
+            pattern="[0-9]{10}"
+            minlength="10"
+            maxlength="10"
+            required
+          >
+
+          <small class="ayuda-campo">
+            Ingresa únicamente 10 dígitos numéricos.
+          </small>
+        </div>
+
+        <div class="formulario-acciones">
+
+          <button type="button"
+                  class="btn-cancelar"
+                  (click)="cambiarSeccion('inicio')">
+            Cancelar
+          </button>
+
+          <button type="submit"
+                  class="btn-principal"
+                  [disabled]="registroForm.invalid || cargando">
+            Guardar persona
+          </button>
+
+        </div>
+
+      </form>
+    </div>
+  </section>
+
+  <!-- ACTUALIZAR -->
+  <section *ngIf="seccionActual === 'administrar'">
+
+    <div class="panel formulario-panel">
+
+      <div class="formulario-encabezado">
+        <div class="formulario-icono">✎</div>
+
+        <div>
+          <h2>Actualizar persona</h2>
+          <p>Modifica la información del registro seleccionado.</p>
+        </div>
+      </div>
+
+      <p *ngIf="personaEditar.id === undefined">
+        Selecciona una persona desde la tabla de consultas
+        para editar sus datos.
+      </p>
+
+      <form *ngIf="personaEditar.id !== undefined"
+            #editarForm="ngForm"
+            class="formulario"
+            (ngSubmit)="actualizarPersona()">
+
+        <div class="campo">
+          <label>ID</label>
+          <input type="number"
+                 name="id"
+                 [ngModel]="personaEditar.id"
+                 disabled>
+        </div>
+
+        <div class="campo">
+          <label>Nombre</label>
+          <input type="text"
+                 name="nombreEditar"
+                 [(ngModel)]="personaEditar.nombre"
+                 required>
+        </div>
+
+        <div class="campo">
+          <label>Apellidos</label>
+          <input type="text"
+                 name="apellidosEditar"
+                 [(ngModel)]="personaEditar.apellidos"
+                 required>
+        </div>
+
+        <div class="campo">
+          <label>Dirección</label>
+          <input type="text"
+                 name="direccionEditar"
+                 [(ngModel)]="personaEditar.direccion"
+                 required>
+        </div>
+
+        <div class="campo">
+          <label>Teléfono</label>
+          <input
+            type="tel"
+            name="telefonoEditar"
+            placeholder="Ingresa 10 dígitos"
+            [(ngModel)]="personaEditar.telefono"
+            (input)="validarTelefono($event, 'editar')"
+            inputmode="numeric"
+            pattern="[0-9]{10}"
+            minlength="10"
+            maxlength="10"
+            required
+          >
+
+          <small class="ayuda-campo">
+            Ingresa únicamente 10 dígitos numéricos.
+          </small>
+        </div>
+
+        <div class="formulario-acciones">
+
+          <button type="button"
+                  class="btn-cancelar"
+                  (click)="cambiarSeccion('consultar')">
+            Cancelar
+          </button>
+
+          <button type="submit"
+                  class="btn-principal"
+                  [disabled]="editarForm.invalid || cargando">
+            Guardar cambios
+          </button>
+
+        </div>
+
+      </form>
+    </div>
+  </section>
+
+</main>

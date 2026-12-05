@@ -1,0 +1,32 @@
+
+@import './base.css';
+
+/* Configuración general de la página */
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100%;
+}
+
+/* Aplicación Vue.js a pantalla completa */
+#app {
+  width: 100%;
+  max-width: none;
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+}
+
+/* Estilos generales de enlaces */
+a {
+  text-decoration: none;
+  color: #1769aa;
+  transition: 0.3s;
+}
+
+/* Efecto al pasar el cursor */
+a:hover {
+  color: #104c7d;
+}
